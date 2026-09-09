@@ -1,44 +1,135 @@
 /* =========================================================
    Lolair — Lola 的小窩
    Same skeleton as Portfolio (Space Grotesk / Inter, pill tags,
-   sticky nav) but a warmer, quieter skin: soft shadows over hard
-   borders, a slow ambient blue-violet drift on the home card, and
-   a warm gold that only shows up when something is touched — the
-   same violet+gold family as the Portfolio brand, in a muted,
-   Lolair-specific shade.
+   sticky nav, light/dark toggle) but a warmer, quieter skin: soft
+   shadows over hard borders, a slow ambient sky→plum drift on the
+   home card, and an amber warmth that only shows up when something
+   is touched.
 
-   Why gold, not coral: violet reads as jarring next to a light
-   pastel coral because they clash in weight (deep/saturated vs.
-   light/pastel); gold sits in the same tonal register as violet,
-   which is why "royal purple + gold" is a centuries-old pairing
-   rather than a coral accent bolted on for contrast.
+   Why this palette (color psychology, not just taste):
+   - Plum/violet is the brand's fixed point (kept from the Portfolio
+     identity) — violet reads as creative and reflective rather than
+     corporate, the right register for a "still figuring it out" personal
+     card. It's desaturated here so it stays quiet on a cream page instead
+     of announcing "luxury brand."
+   - Amber/gold is violet's classical partner (same tonal register,
+     unlike a light pastel next to a deep saturated hue), and separately
+     reads as warmth/coziness — the "nest" (窩) the site is named for.
+     Kept interaction-only so the page stays quiet until touched.
+   - Sky blue is the calm, low-arousal counterweight to violet+amber's
+     warmth in the identity gradient — without it the ambient drift would
+     be a single hue breathing, not a horizon.
+   - Pop magenta is defined but deliberately unused as a workhorse color
+     (see --pop-* below) — one hue held in reserve for a single genuine
+     delight moment, not spent on buttons or borders.
 
-   Design tokens live in :root — change the whole site's mood from
-   here.
+   Token architecture (mirrors Portfolio's, same family, own mood):
+   - Primitives (--plum-*, --amber-*, --sky-*, --pop-*) are raw hues
+     shared with Portfolio — the "same person, two moods" continuity.
+   - Identity tokens (--identity-1/2) are the fixed sky→plum drift on
+     the home card. Fixed across light/dark on purpose, like Portfolio's
+     hero gradient — Lolair's "always quietly alive" signature shouldn't
+     flip with the theme.
+   - Page-surface tokens (--paper, --card-bg, --text, --text-muted,
+     --line, --shadow, and the --tint-x/--text-x pairs) describe the
+     page itself and DO flip between light and dark.
+   - Colored TEXT always sits on its matching --tint-x background (a
+     validated-contrast pair, ≥4.5:1 checked against WCAG AA), never
+     directly on --paper — that's what keeps amber/plum text readable
+     in both themes without one-off hacks.
+
+   Design tokens live in :root — change the whole site's mood from here.
    ========================================================= */
 
 :root {
-  --paper: #faf7f4;
-  --card-bg: #ffffff;
-  --ink: #241129;
-  --muted: #6b5f6e;
-  --accent: #8eafce;   /* misty blue — ambient */
-  --accent2: #7a28a3;  /* deep violet — ambient */
-  --warm: #e3a54a;      /* honey gold — interaction only, large-area/border use */
-  --warm-text: #92400e; /* deep amber — contrast-safe for hover TEXT on the cream bg */
-  --warm-rgb: 227, 165, 74;
-  --line: rgba(36, 17, 41, 0.14);
+  /* Primitives — fixed hues, shared with Portfolio, never change by theme */
+  --plum-600: #9C3A8E;
+  --plum-400: #B4479F;
+  --plum-200: #E0A0D6;
+  --plum-100: #FBEAF7;
+
+  --amber-700: #8D5427; /* darkened from #A5622E: 3.64:1 on --amber-200 failed AA text */
+  --amber-500: #E3A05D;
+  --amber-200: #F6DDBB;
+
+  --sky-700: #3B6B88; /* darkened from #3D6E8C: 4.49:1 on --sky-200 was borderline AA text */
+  --sky-500: #7FAAC9;
+  --sky-200: #DCEAF3;
+
+  --pop-600: #C22DBE;  /* reserved — rare special flourish, not a workhorse color */
+  --pop-200: #FBDFFA;
+
+  /* Identity — the home card's ambient drift, fixed across themes */
+  --identity-1: var(--sky-500);
+  --identity-2: var(--plum-600);
+  --warm-rgb: 227, 160, 93; /* amber-500 as r,g,b — used for glow/ripple alpha */
+
+  /* Page-surface — light theme (default) */
+  --paper: #FAF7F4;
+  --card-bg: #FFFDFA;
+  --text: #2A1B24;
+  --text-muted: #6B5560;
+  --line: #E4D6DC;
+  --shadow: rgba(93, 58, 74, 0.14);
+
+  --tint-plum: var(--plum-100);
+  --text-plum: var(--plum-600);
+  --tint-amber: var(--amber-200);
+  --text-amber: var(--amber-700);
+  --tint-sky: var(--sky-200);
+  --text-sky: var(--sky-700);
+  --tint-pop: var(--pop-200);
+  --text-pop: #8A2287;
 
   --radius-lg: 20px;
   --radius-pill: 999px;
-  --shadow-card: 0 10px 30px -14px rgba(36, 17, 41, 0.22);
-  --shadow-card-hover: 0 14px 34px -12px rgba(227, 165, 74, 0.35);
+  --shadow-card: 0 10px 30px -14px var(--shadow);
+  --shadow-card-hover: 0 14px 34px -12px rgba(var(--warm-rgb), 0.35);
 
-  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   --dur: 300ms;
 
   --font-heading: "Space Grotesk", Inter, Arial, sans-serif;
   --font-body: Inter, Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #211823;
+    --card-bg: #2C2130;
+    --text: #F3E9EE;
+    --text-muted: #C9B8C3;
+    --line: #4A3945;
+    --shadow: rgba(0, 0, 0, 0.4);
+
+    --tint-plum: #4A2A46;
+    --text-plum: var(--plum-200);
+    --tint-amber: #4A3626;
+    --text-amber: var(--amber-500);
+    --tint-sky: #22333D;
+    --text-sky: var(--sky-500);
+    --tint-pop: #4A2748;
+    --text-pop: #E874E0;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #211823;
+  --card-bg: #2C2130;
+  --text: #F3E9EE;
+  --text-muted: #C9B8C3;
+  --line: #4A3945;
+  --shadow: rgba(0, 0, 0, 0.4);
+
+  --tint-plum: #4A2A46;
+  --text-plum: var(--plum-200);
+  --tint-amber: #4A3626;
+  --text-amber: var(--amber-500);
+  --tint-sky: #22333D;
+  --text-sky: var(--sky-500);
+  --tint-pop: #4A2748;
+  --text-pop: #E874E0;
 }
 
 /* Base & reset ------------------------------------------------------ */
@@ -51,8 +142,26 @@ body {
   margin: 0;
   font-family: var(--font-body);
   background: var(--paper);
-  color: var(--ink);
+  color: var(--text);
   line-height: 1.6;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+/* Grain: a perfectly flat solid background reads as a generated gradient
+   fill rather than a designed surface. A fixed, blended noise layer over
+   the whole viewport (nav and card included, since it sits above both)
+   breaks that up into something with physical texture, cheaply and
+   without touching the color identity at all. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
 }
 
 h1, h2, h3, h4, .brand {
@@ -88,9 +197,9 @@ nav {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(250, 247, 244, 0.88);
-  backdrop-filter: blur(8px);
+  background: var(--card-bg);
   border-bottom: 1px solid var(--line);
+  transition: background 0.25s ease, border-color 0.25s ease;
 }
 
 nav .wrap {
@@ -103,7 +212,7 @@ nav .wrap {
 
 .brand {
   font-size: 1.2rem;
-  color: var(--ink);
+  color: var(--text);
 }
 
 .navlinks {
@@ -117,8 +226,8 @@ nav .wrap {
 .navlinks a {
   position: relative;
   padding: 0.35rem 0;
-  color: var(--muted);
-  transition: color var(--dur) var(--ease);
+  color: var(--text-muted);
+  transition: color var(--dur) var(--ease-out);
 }
 
 .navlinks a::after {
@@ -129,15 +238,15 @@ nav .wrap {
   bottom: -2px;
   height: 2px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  background: linear-gradient(90deg, var(--identity-1), var(--identity-2));
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform var(--dur) var(--ease);
+  transition: transform var(--dur) var(--ease-out);
 }
 
 .navlinks a:hover,
 .navlinks a:focus-visible {
-  color: var(--ink);
+  color: var(--text);
 }
 
 .navlinks a:hover::after,
@@ -145,12 +254,52 @@ nav .wrap {
   transform: scaleX(1);
 }
 
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.theme-switch {
+  flex-shrink: 0;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--card-bg);
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1rem;
+  transition: background var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), transform 0.12s var(--ease-out);
+}
+
+.theme-switch:hover,
+.theme-switch:focus-visible {
+  border-color: var(--amber-500);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .theme-switch:active { transform: scale(0.9); }
+}
+
+.theme-switch.is-flipping {
+  animation: theme-flip 0.32s var(--ease-pop);
+}
+
+@keyframes theme-flip {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(0.85); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
 /* Scroll reveal (driven by scripts/reveal.js) ------------------------- */
 
 main section:not(.card) {
   opacity: 0;
   transform: translateY(16px);
-  transition: opacity 600ms var(--ease), transform 600ms var(--ease);
+  transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
 }
 
 main section:not(.card).is-visible {
@@ -175,25 +324,33 @@ main section {
 }
 
 .card::before {
-  /* ambient drift: the one thing on the page that's always quietly alive */
+  /* ambient drift: the one thing on the page that's always quietly alive,
+     fixed sky→plum hues regardless of theme (Lolair's identity signature) */
   content: "";
   position: absolute;
   inset: -30%;
-  background: linear-gradient(120deg, var(--accent), var(--accent2), var(--accent));
+  background: linear-gradient(120deg, var(--identity-1), var(--identity-2), var(--identity-1));
   background-size: 200% 200%;
   opacity: 0.14;
-  animation: drift 18s ease-in-out infinite;
+  animation: drift 18s var(--ease-in-out) infinite;
   pointer-events: none;
 }
 
+:root[data-theme="dark"] .card::before {
+  opacity: 0.24;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .card::before { opacity: 0.24; }
+}
+
 .card::after {
-  /* gold glow that follows the cursor, only visible while touched */
+  /* amber glow that follows the cursor, only visible while touched */
   content: "";
   position: absolute;
   inset: 0;
   background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 20%), rgba(var(--warm-rgb), 0.32), transparent 70%);
   opacity: 0;
-  transition: opacity var(--dur) var(--ease);
+  transition: opacity var(--dur) var(--ease-out);
   pointer-events: none;
 }
 
@@ -215,11 +372,11 @@ main section {
 
 .tagline {
   font-size: 1.15rem;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .status .label {
-  color: var(--muted);
+  color: var(--text-muted);
   font-weight: 600;
 }
 
@@ -238,28 +395,28 @@ main section {
   border-radius: var(--radius-pill);
   border: 1px solid var(--line);
   font-size: 0.85rem;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .contact-link {
   display: inline-block;
   padding: 0.4rem 1rem;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--ink);
-  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  border: 1px solid var(--text);
+  transition: border-color var(--dur) var(--ease-out), background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
 }
 
 .contact-link:hover,
 .contact-link:focus-visible {
-  border-color: var(--warm);
-  background: rgba(var(--warm-rgb), 0.1);
-  color: var(--warm-text);
+  border-color: transparent;
+  background: var(--tint-amber);
+  color: var(--text-amber);
 }
 
 .contact-link.placeholder {
   border-style: dashed;
   border-color: var(--line);
-  color: var(--muted);
+  color: var(--text-muted);
   opacity: 0.7;
 }
 
@@ -272,33 +429,33 @@ main section {
   font-family: var(--font-heading);
   font-weight: 600;
   font-size: 0.95rem;
-  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition: background var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
 }
 
 .btn.solid {
-  background: var(--ink);
-  border: 1px solid var(--ink);
+  background: var(--text);
+  border: 1px solid var(--text);
   color: var(--paper);
 }
 
 .btn.solid:hover,
 .btn.solid:focus-visible {
-  background: var(--warm);
-  border-color: var(--warm);
-  color: var(--ink);
+  background: var(--tint-amber);
+  border-color: transparent;
+  color: var(--text-amber);
 }
 
 .btn-outline {
   background: transparent;
-  border: 1px solid var(--ink);
-  color: var(--ink);
+  border: 1px solid var(--text);
+  color: var(--text);
 }
 
 .btn-outline:hover,
 .btn-outline:focus-visible {
-  border-color: var(--warm);
-  background: rgba(var(--warm-rgb), 0.1);
-  color: var(--warm-text);
+  border-color: transparent;
+  background: var(--tint-amber);
+  color: var(--text-amber);
 }
 
 .cta { margin-top: 1.5rem; }
@@ -315,7 +472,7 @@ main section {
   border-radius: 50%;
   transform: scale(0);
   background: rgba(var(--warm-rgb), 0.45);
-  animation: ripple-out 550ms ease-out forwards;
+  animation: ripple-out 550ms var(--ease-out) forwards;
   pointer-events: none;
 }
 
@@ -328,7 +485,7 @@ main section {
 .about .placeholder,
 .blog-index .placeholder,
 .post .placeholder {
-  color: var(--muted);
+  color: var(--text-muted);
   font-style: italic;
   opacity: 0.85;
 }
@@ -350,13 +507,13 @@ main section {
   border-radius: var(--radius-pill);
   border: 1px solid var(--line);
   background: var(--card-bg);
-  color: var(--ink);
+  color: var(--text);
 }
 
 .blog-controls select:focus,
 .blog-controls input:focus {
   outline: none;
-  border-color: var(--warm);
+  border-color: var(--amber-500);
   box-shadow: 0 0 0 3px rgba(var(--warm-rgb), 0.18);
 }
 
@@ -372,12 +529,32 @@ main section {
   border-radius: var(--radius-lg);
   border: 1px solid var(--line);
   overflow: hidden;
-  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+  opacity: 0;
+  /* the standalone `translate` property (not `transform`) drives the
+     entrance so it composes independently of the hover-lift transition
+     below — an `animation` and a `transition` fighting over the same
+     `transform` property is a classic self-inflicted bug */
+  translate: 0 8px;
+  animation: post-card-in 300ms var(--ease-out) forwards;
+  transition: border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+}
+
+/* Stagger the grid in rather than have every card appear at once;
+   capped past the 6th card since longer delays read as slow, not alive. */
+.post-card:nth-child(2) { animation-delay: 40ms; }
+.post-card:nth-child(3) { animation-delay: 80ms; }
+.post-card:nth-child(4) { animation-delay: 120ms; }
+.post-card:nth-child(5) { animation-delay: 160ms; }
+.post-card:nth-child(6) { animation-delay: 200ms; }
+.post-card:nth-child(n+7) { animation-delay: 240ms; }
+
+@keyframes post-card-in {
+  to { opacity: 1; translate: 0 0; }
 }
 
 .post-card:hover,
 .post-card:focus-within {
-  border-color: var(--warm);
+  border-color: var(--amber-500);
   box-shadow: var(--shadow-card-hover);
   transform: translateY(-2px);
 }
@@ -392,8 +569,8 @@ main section {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(142, 175, 206, 0.12);
-  color: var(--muted);
+  background: var(--tint-sky);
+  color: var(--text-sky);
   font-size: 0.85rem;
 }
 
@@ -404,7 +581,7 @@ main section {
 .post-date {
   display: block;
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--text-muted);
   margin-bottom: 0.3rem;
 }
 
@@ -417,7 +594,7 @@ main section {
 .post-cover img { border-radius: var(--radius-lg); }
 
 .post-toc {
-  background: rgba(142, 175, 206, 0.1);
+  background: var(--tint-sky);
   border-radius: var(--radius-lg);
   padding: 1.1rem 1.4rem;
   margin: 1.5rem 0;
@@ -429,7 +606,7 @@ main section {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--muted);
+  color: var(--text-sky);
   margin-bottom: 0.5rem;
 }
 
@@ -442,12 +619,14 @@ main section {
 .toc a {
   display: inline-block;
   padding: 0.15rem 0;
-  transition: color var(--dur) var(--ease);
+  color: var(--text);
+  transition: color var(--dur) var(--ease-out);
 }
 
 .toc a:hover,
 .toc a:focus-visible {
-  color: var(--warm-text);
+  color: var(--text-sky);
+  text-decoration: underline;
 }
 
 .toc-level-3 { padding-left: 1rem; }
@@ -463,11 +642,12 @@ main section {
 footer .wrap {
   padding: 2.5rem 1.5rem;
   font-size: 0.85rem;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 footer code {
-  background: rgba(36, 17, 41, 0.06);
+  background: var(--tint-plum);
+  color: var(--text-plum);
   border-radius: 4px;
   padding: 0.1em 0.4em;
 }
@@ -482,4 +662,6 @@ footer code {
     transition: none;
   }
   .ripple { animation: none; display: none; }
+  .theme-switch.is-flipping { animation: none; }
+  .post-card { animation: none; opacity: 1; translate: none; }
 }
