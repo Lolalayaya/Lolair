@@ -211,6 +211,7 @@ nav .wrap {
 }
 
 .brand {
+  margin: 0;
   font-size: 1.2rem;
   color: var(--text);
 }
@@ -294,6 +295,11 @@ nav .wrap {
   100% { transform: rotate(360deg) scale(1); }
 }
 
+@media (max-width: 480px) {
+  nav .wrap { padding: 0 1rem; gap: 0.6rem; }
+  .navlinks { gap: 0.8rem; font-size: 0.9rem; }
+}
+
 /* Scroll reveal (driven by scripts/reveal.js) ------------------------- */
 
 main section:not(.card) {
@@ -317,6 +323,7 @@ main section {
   position: relative;
   overflow: hidden;
   margin: 2.5rem auto;
+  width: calc(100% - 2rem);
   max-width: 640px;
   border-radius: var(--radius-lg);
   background: var(--card-bg);

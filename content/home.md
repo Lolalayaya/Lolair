@@ -1,9 +1,9 @@
 ---
-name: [稱呼]
-tagline: [一句話自我介紹]
-status: [目前在忙/探索的事]
-tags: [標籤一], [標籤二], [標籤三]
-email:
+name: Lola
+tagline: 像星星一樣，不會非常亮，但一直都在。
+status: 教國中資訊課，還有慢慢養大自學工具 Sophavia
+tags: 國中資訊老師, Vibe Coding, 海風與星夜, 長號, 逛市集
+email: lola.jy.tseng@gmail.com
 line:
 ig:
 fb:
